@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ติดตามงาน ท่าหินหมอยา ปี 69</title>
+<meta name="description" content="แดชบอร์ดติดตามการมอบหมายงานพนักงาน — ข้อมูลสดจาก Google ชีต">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --primary:#0D9488; --on-primary:#fff;
+    --secondary:#14B8A6; --accent:#EA580C; --on-accent:#fff;
+    --bg:#F0FDFA; --fg:#134E4A; --card:#fff; --card-fg:#134E4A;
+    --muted:#E2E8F0; --muted-fg:#64748B; --border:#99F6E4;
+    --ring:#0D9488; --link:#0F766E;
+    --st-todo:#64748B; --st-todo-bg:#F1F5F9; --st-todo-fg:#334155;
+    --st-doing:#0D9488; --st-doing-bg:#CCFBF1; --st-doing-fg:#0F766E;
+    --st-review:#D97706; --st-review-bg:#FEF3C7; --st-review-fg:#92400E;
+    --st-block:#DC2626; --st-block-bg:#FEE2E2; --st-block-fg:#991B1B;
+    --st-done:#16A34A; --st-done-bg:#DCFCE7; --st-done-fg:#166534;
+    --chart-1:#0D9488; --chart-2:#14B8A6; --chart-3:#EA580C; --chart-4:#D97706; --chart-5:#DC2626; --chart-6:#16A34A; --chart-7:#2563EB;
+    --dur-fast:150ms; --dur-base:200ms; --ease:ease-out;
+    --radius:10px;
+  }
+  [data-theme="dark"]{
+    --primary:#14B8A6; --on-primary:#000;
+    --secondary:#0D9488; --accent:#FB923C; --on-accent:#000;
+    --bg:#0F172A; --fg:#E2E8F0; --card:#1E293B; --card-fg:#E2E8F0;
+    --muted:#334155; --muted-fg:#94A3B8; --border:#334155;
+    --ring:#14B8A6; --link:#2DD4BF;
+    --st-todo:#64748B; --st-todo-bg:#1E293B; --st-todo-fg:#94A3B8;
+    --st-doing:#14B8A6; --st-doing-bg:#134E4A; --st-doing-fg:#5EEAD4;
+    --st-review:#FBBF24; --st-review-bg:#78350F; --st-review-fg:#FDE68A;
+    --st-block:#F87171; --st-block-bg:#7F1D1D; --st-block-fg:#FCA5A5;
+    --st-done:#4ADE80; --st-done-bg:#14532D; --st-done-fg:#BBF7D0;
+    --chart-1:#2DD4BF; --chart-2:#5EEAD4; --chart-3:#FB923C; --chart-4:#FBBF24; --chart-5:#F87171; --chart-6:#4ADE80; --chart-7:#60A5FA;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:"Noto Sans Thai", -apple-system, "Segoe UI", Roboto, sans-serif;
+    background:var(--bg); color:var(--fg); line-height:1.55;
+    min-height:100dvh; -webkit-font-smoothing:antialiased;
+    transition:background var(--dur-base) var(--ease), color var(--dur-base) var(--ease);
+  }
+  :focus-visible{outline:2px solid var(--ring); outline-offset:2px; border-radius:4px;}
+  button{cursor:pointer; font-family:inherit;}
+  a{color:var(--link);}
+  .skip-link{position:absolute; left:-999px; top:0; background:var(--fg); color:#fff; padding:10px 16px; border-radius:0 0 8px 0; z-index:100;}
+  .skip-link:focus{left:0;}
+
+  /* ===== Header ===== */
+  header{position:sticky; top:0; z-index:50; background:var(--card); border-bottom:1px solid var(--border); transition:background var(--dur-base) var(--ease);}
+  .header-inner{max-width:1100px; margin:0 auto; padding:10px 16px; display:flex; align-items:center; gap:10px;}
+  .brand{display:flex; align-items:center; gap:10px; flex:1; min-width:0;}
+  .brand-mark{width:38px; height:38px; border-radius:9px; background:var(--primary); display:grid; place-items:center; flex:none;}
+  .brand h1{font-size:16px; font-weight:800; line-height:1.2;}
+  .brand p{font-size:12px; color:var(--muted-fg); font-weight:500;}
+  .icon-btn{
+    width:44px; height:44px; border:1px solid var(--border); background:var(--card); border-radius:9px;
+    display:grid; place-items:center; color:var(--fg); transition:background var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+  }
+  .icon-btn:hover{background:var(--muted);}
+  .icon-btn:active{transform:scale(.96);}
+  .icon-btn[aria-busy="true"] svg{animation:spin .8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* ===== View Toggle + Nav Tabs ===== */
+  .nav-bar{max-width:1100px; margin:0 auto; padding:12px 16px 0; display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
+  .view-toggle{display:flex; gap:4px; background:var(--muted); border-radius:10px; padding:3px;}
+  .vt-btn{min-height:38px; padding:6px 16px; border:none; border-radius:8px; background:transparent; color:var(--muted-fg); font-family:inherit; font-size:13px; font-weight:700; white-space:nowrap; transition:background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);}
+  .vt-btn[aria-pressed="true"]{background:var(--card); color:var(--fg); box-shadow:0 1px 3px rgba(0,0,0,.08);}
+  .nav-tabs{display:flex; gap:4px; margin-left:auto;}
+  .nav-tab{min-height:38px; padding:6px 14px; border:1.5px solid var(--border); border-radius:8px; background:var(--card); color:var(--fg); font-family:inherit; font-size:13px; font-weight:600; white-space:nowrap; transition:all var(--dur-fast) var(--ease);}
+  .nav-tab:hover{background:var(--muted);}
+  .nav-tab.active{background:var(--primary); color:var(--on-primary); border-color:var(--primary);}
+
+  /* ===== Controls ===== */
+  .controls{max-width:1100px; margin:0 auto; padding:12px 16px 4px;}
+  .month-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .month-select{
+    font-family:inherit; font-size:15px; font-weight:700; color:var(--fg);
+    background:var(--card); border:1.5px solid var(--border); border-radius:9px;
+    padding:10px 38px 10px 12px; appearance:none; -webkit-appearance:none;
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23134E4A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 12px center;
+    min-height:44px; flex:1; max-width:260px;
+  }
+  .search-wrap{position:relative; flex:1; min-width:180px;}
+  .search-wrap svg{position:absolute; left:12px; top:50%; translate:0 -50%; color:var(--muted-fg); pointer-events:none;}
+  .search-input{
+    width:100%; min-height:44px; padding:10px 14px 10px 40px; font-family:inherit; font-size:15px;
+    border:1.5px solid var(--border); border-radius:9px; background:var(--card); color:var(--fg);
+  }
+  .search-input::placeholder{color:var(--muted-fg);}
+  .sort-select{
+    font-family:inherit; font-size:13px; font-weight:600; color:var(--fg);
+    background:var(--card); border:1.5px solid var(--border); border-radius:9px;
+    padding:8px 32px 8px 10px; appearance:none; -webkit-appearance:none;
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23134E4A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 8px center;
+    min-height:40px;
+  }
+  .status-filter{display:flex; gap:8px; overflow-x:auto; padding:12px 0 6px; scrollbar-width:none;}
+  .status-filter::-webkit-scrollbar{display:none;}
+  .chip{
+    flex:none; min-height:40px; padding:8px 14px; border-radius:999px; font-size:14px; font-weight:600;
+    border:1.5px solid var(--border); background:var(--card); color:var(--fg); white-space:nowrap;
+    transition:background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+  }
+  .chip:hover{background:var(--muted);}
+  .chip[aria-pressed="true"]{background:var(--primary); border-color:var(--primary); color:var(--on-primary);}
+  .chip.person[aria-pressed="true"]{background:var(--fg); border-color:var(--fg); color:#fff;}
+  .chip .cnt{opacity:.75; font-weight:500;}
+
+  /* ===== KPI ===== */
+  .kpis{max-width:1100px; margin:0 auto; padding:8px 16px; display:grid; grid-template-columns:repeat(2,1fr); gap:10px;}
+  @media (min-width:640px){.kpis{grid-template-columns:repeat(4,1fr);}}
+  .kpi{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:14px; transition:background var(--dur-base) var(--ease);}
+  .kpi .k-label{font-size:12px; font-weight:600; color:var(--muted-fg); display:flex; align-items:center; gap:6px;}
+  .kpi .k-value{font-size:28px; font-weight:800; font-variant-numeric:tabular-nums; margin-top:2px; line-height:1.1;}
+  .kpi .k-note{font-size:12px; color:var(--muted-fg); margin-top:2px; font-weight:500;}
+  .kpi.accent .k-value{color:var(--accent);}
+  .kpi.danger .k-value{color:var(--st-block);}
+  .kpi.ok .k-value{color:var(--st-done);}
+  .kpi.primary .k-value{color:var(--primary);}
+  .kpi[role="button"]{transition:transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);}
+  .kpi[role="button"]:hover{transform:translateY(-2px); box-shadow:0 4px 12px rgba(0,0,0,.1);}
+  .kpi[role="button"]:active{transform:translateY(0);}
+  .kpi[role="button"]:focus-visible{outline:2px solid var(--ring); outline-offset:2px;}
+  .k-dot{width:8px; height:8px; border-radius:99px; flex:none;}
+
+  /* ===== Charts ===== */
+  .charts-section{max-width:1100px; margin:0 auto; padding:8px 16px;}
+  .chart-card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:12px; transition:background var(--dur-base) var(--ease);}
+  .chart-card h3{font-size:14px; font-weight:700; margin-bottom:12px; color:var(--fg);}
+  .chart-row{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media (max-width:640px){.chart-row{grid-template-columns:1fr;}}
+  .chart-box{position:relative; height:220px;}
+
+  /* ===== Employee Summary ===== */
+  .emp-section{max-width:1100px; margin:0 auto; padding:8px 16px;}
+  .emp-card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:10px; transition:background var(--dur-base) var(--ease);}
+  .emp-header{display:flex; align-items:center; gap:12px; margin-bottom:12px;}
+  .emp-avatar{width:44px; height:44px; border-radius:99px; display:grid; place-items:center; font-size:16px; font-weight:800; color:#fff; flex:none;}
+  .emp-name{font-size:16px; font-weight:700;}
+  .emp-stats{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px;}
+  .emp-stat{text-align:center; padding:8px; background:var(--muted); border-radius:8px;}
+  .emp-stat .num{font-size:20px; font-weight:800; font-variant-numeric:tabular-nums;}
+  .emp-stat .lbl{font-size:11px; color:var(--muted-fg); font-weight:600;}
+  .emp-bar{height:8px; background:var(--muted); border-radius:99px; overflow:hidden; margin-top:8px;}
+  .emp-bar-fill{height:100%; border-radius:99px; transition:width .4s var(--ease);}
+  .emp-tasks{margin-top:12px; border-top:1px solid var(--border); padding-top:12px;}
+  .emp-task{display:flex; align-items:center; gap:8px; padding:6px 0; font-size:13px; border-bottom:1px solid var(--muted);}
+  .emp-task:last-child{border-bottom:none;}
+  .emp-task .dot{width:8px; height:8px; border-radius:99px; flex:none;}
+
+  /* ===== Task list ===== */
+  main{max-width:1100px; margin:0 auto; padding:6px 16px 90px;}
+  .list-head{display:flex; align-items:baseline; justify-content:space-between; padding:10px 2px 6px;}
+  .list-head h2{font-size:15px; font-weight:700;}
+  .list-head span{font-size:12.5px; color:var(--muted-fg); font-weight:500;}
+  .task{
+    background:var(--card); border:1px solid var(--border); border-left:4px solid var(--border);
+    border-radius:var(--radius); padding:14px; margin-bottom:10px;
+    transition:transform var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease), background var(--dur-base) var(--ease);
+  }
+  .task:hover{transform:translateY(-1px);}
+  .task.s-todo{border-left-color:var(--st-todo);}
+  .task.s-doing{border-left-color:var(--st-doing);}
+  .task.s-review{border-left-color:var(--st-review);}
+  .task.s-block{border-left-color:var(--st-block);}
+  .task.s-done{border-left-color:var(--st-done);}
+  .t-top{display:flex; align-items:flex-start; gap:10px; justify-content:space-between;}
+  .t-title{font-size:15.5px; font-weight:700; line-height:1.35;}
+  .t-title small{display:block; font-size:12px; font-weight:500; color:var(--muted-fg); margin-top:1px;}
+  .badge{flex:none; font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; white-space:nowrap;}
+  .b-done{background:var(--st-done-bg); color:var(--st-done-fg);}
+  .b-doing{background:var(--st-doing-bg); color:var(--st-doing-fg);}
+  .b-review{background:var(--st-review-bg); color:var(--st-review-fg);}
+  .b-block{background:var(--st-block-bg); color:var(--st-block-fg);}
+  .b-todo{background:var(--st-todo-bg); color:var(--st-todo-fg);}
+  .b-pri{background:var(--st-review-bg); color:var(--st-review-fg);}
+  .b-normal{background:var(--muted); color:var(--muted-fg);}
+  .b-due{background:var(--st-block-bg); color:var(--st-block-fg);}
+  .b-near{background:var(--st-review-bg); color:var(--st-review-fg);}
+  .t-meta{display:flex; flex-wrap:wrap; gap:6px 12px; margin-top:10px; font-size:13px; color:var(--muted-fg); font-weight:500;}
+  .t-meta b{color:var(--fg); font-weight:700;}
+  .avatar{width:22px; height:22px; border-radius:99px; display:inline-grid; place-items:center; font-size:10.5px; font-weight:800; color:#000; vertical-align:-5px; margin-right:6px;}
+  .t-progress{margin-top:10px;}
+  .t-progress .p-row{display:flex; justify-content:space-between; font-size:12px; font-weight:600; color:var(--muted-fg);}
+  .p-track{height:8px; background:var(--muted); border-radius:99px; margin-top:4px; overflow:hidden;}
+  .p-fill{height:100%; background:var(--primary); border-radius:99px; width:0; transition:width .4s var(--ease);}
+  .p-fill.done{background:var(--st-done);}
+  .t-note{margin-top:8px; font-size:13px; color:var(--st-block-fg); font-weight:600; display:flex; gap:6px; align-items:flex-start;}
+  .t-note svg{flex:none; margin-top:2px;}
+
+  .empty{text-align:center; padding:48px 16px; color:var(--muted-fg);}
+  .empty svg{margin:0 auto 10px; color:var(--border);}
+  .empty p{font-size:15px; font-weight:600;}
+  .empty small{font-size:13px;}
+
+  /* ===== Add Task Form ===== */
+  .fab{position:fixed; right:20px; bottom:20px; width:56px; height:56px; border-radius:99px; background:var(--accent); color:var(--on-accent); border:none; font-size:28px; display:grid; place-items:center; box-shadow:0 4px 16px rgba(0,0,0,.2); z-index:80; transition:transform var(--dur-fast) var(--ease);}
+  .fab:hover{transform:scale(1.08);}
+  .fab:active{transform:scale(.95);}
+  .modal-overlay{position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:90; display:none; align-items:flex-end; justify-content:center; backdrop-filter:blur(4px);}
+  .modal-overlay.open{display:flex;}
+  .modal{background:var(--card); border-radius:16px 16px 0 0; width:100%; max-width:500px; max-height:90vh; overflow-y:auto; padding:20px; animation:slideUp .25s var(--ease);}
+  @keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+  .modal h2{font-size:18px; font-weight:800; margin-bottom:16px; display:flex; align-items:center; gap:8px;}
+  .modal-close{margin-left:auto; width:36px; height:36px; border-radius:99px; border:none; background:var(--muted); color:var(--fg); font-size:18px; display:grid; place-items:center;}
+  .form-group{margin-bottom:14px;}
+  .form-group label{display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:var(--fg);}
+  .form-group input, .form-group select, .form-group textarea{
+    width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:9px;
+    font-family:inherit; font-size:14px; background:var(--card); color:var(--fg);
+    transition:border-color var(--dur-fast) var(--ease);
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus{border-color:var(--primary); outline:none;}
+  .form-row{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .form-submit{width:100%; min-height:48px; border:none; border-radius:9px; background:var(--primary); color:var(--on-primary); font-family:inherit; font-size:15px; font-weight:700; margin-top:8px; transition:background var(--dur-fast) var(--ease);}
+  .form-submit:hover{background:var(--secondary);}
+  .form-submit:disabled{opacity:.5; cursor:not-allowed;}
+
+  /* ===== Export Menu ===== */
+  .export-menu{position:relative; display:inline-block;}
+  .export-dropdown{position:absolute; top:100%; right:0; margin-top:4px; background:var(--card); border:1px solid var(--border); border-radius:9px; padding:6px; min-width:160px; box-shadow:0 4px 16px rgba(0,0,0,.1); display:none; z-index:60;}
+  .export-dropdown.open{display:block;}
+  .export-item{display:flex; align-items:center; gap:8px; width:100%; padding:10px 12px; border:none; background:transparent; color:var(--fg); font-family:inherit; font-size:13px; font-weight:600; border-radius:6px; text-align:left;}
+  .export-item:hover{background:var(--muted);}
+
+  /* ===== Yearly ===== */
+  .yearly{max-width:1100px; margin:0 auto;}
+  .year-card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin:8px 16px 16px; transition:background var(--dur-base) var(--ease);}
+  .yrow{display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; padding:12px 8px; border-bottom:1px solid var(--border); border-radius:8px; min-height:56px;}
+  .yrow:last-child{border-bottom:none;}
+  .yrow[role="button"]{cursor:pointer;}
+  .yrow[role="button"]:hover{background:var(--muted);}
+  .y-name{font-size:14.5px; font-weight:700; min-width:112px;}
+  .y-name small{display:block; font-size:11.5px; color:var(--muted-fg); font-weight:500;}
+  .y-bar{display:flex; align-items:center; gap:10px; min-width:0;}
+  .y-bar .p-track{flex:1;}
+  .y-pct{font-size:12px; font-weight:700; color:var(--muted-fg); min-width:36px; text-align:right; font-variant-numeric:tabular-nums;}
+  .y-badges{display:flex; gap:6px; justify-content:flex-end; flex-wrap:wrap;}
+  .yrow.is-empty{opacity:.55;}
+  .yrow.is-empty:hover{background:transparent;}
+  @media (max-width:640px){.yrow{grid-template-columns:1fr; gap:8px;} .y-badges{justify-content:flex-start;}}
+
+  /* ===== Footer ===== */
+  footer{max-width:1100px; margin:0 auto; padding:0 16px 24px; text-align:center; font-size:12.5px; color:var(--muted-fg);}
+  .live-dot{display:inline-block; width:8px; height:8px; border-radius:99px; background:var(--st-done); margin-right:6px; vertical-align:1px;}
+  .live-dot.off{background:var(--st-todo);}
+  .toast{position:fixed; left:50%; bottom:18px; translate:-50% 0; background:var(--fg); color:#fff; padding:10px 18px; border-radius:9px; font-size:13.5px; font-weight:600; z-index:90; opacity:0; pointer-events:none; transition:opacity var(--dur-base) var(--ease);}
+  .toast.show{opacity:1;}
+
+  /* ===== Notification Banner ===== */
+  .notif-banner{position:fixed; top:60px; left:50%; translate:-50% 0; background:var(--accent); color:#fff; padding:10px 20px; border-radius:9px; font-size:13px; font-weight:600; z-index:85; display:none; box-shadow:0 4px 16px rgba(0,0,0,.2); max-width:90%; text-align:center;}
+  .notif-banner.show{display:block; animation:slideDown .3s var(--ease);}
+  @keyframes slideDown{from{transform:translateY(-20px); opacity:0;}to{transform:translateY(0); opacity:1;}}
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none !important; transition:none !important; scroll-behavior:auto !important;}
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">ข้ามไปยังเนื้อหา</a>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/></svg>
+      </span>
+      <div>
+        <h1>ติดตามงาน ท่าหินหมอยา</h1>
+        <p>การมอบหมายงานพนักงาน · ปี 69</p>
+      </div>
+    </div>
+    <div class="export-menu">
+      <button class="icon-btn" id="exportBtn" aria-label="ส่งออกข้อมูล" title="ส่งออก">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </button>
+      <div class="export-dropdown" id="exportDropdown">
+        <button class="export-item" onclick="exportCSV()">📊 ส่งออก CSV</button>
+        <button class="export-item" onclick="exportPDF()">📄 พิมพ์ / PDF</button>
+      </div>
+    </div>
+    <button class="icon-btn" id="darkToggle" aria-label="สลับธีม" title="Dark Mode">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <button class="icon-btn" id="refreshBtn" aria-label="รีเฟรชข้อมูล" title="รีเฟรช">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="notif-banner" id="notifBanner"></div>
+
+<div class="nav-bar">
+  <div class="view-toggle" role="group" aria-label="เลือกมุมมอง">
+    <button class="vt-btn" aria-pressed="true" data-view="month">📅 รายเดือน</button>
+    <button class="vt-btn" aria-pressed="false" data-view="year">📊 ภาพรวมทั้งปี</button>
+    <button class="vt-btn" aria-pressed="false" data-view="chart">📈 กราฟ</button>
+    <button class="vt-btn" aria-pressed="false" data-view="emp">👥 พนักงาน</button>
+  </div>
+</div>
+
+<!-- ===== Monthly View ===== -->
+<div id="monthlyView">
+<div class="controls">
+  <div class="month-row">
+    <select class="month-select" id="monthSelect" aria-label="เลือกเดือน"></select>
+    <select class="sort-select" id="sortSelect" aria-label="เรียงลำดับ">
+      <option value="due">เรียงตามกำหนดเสร็จ</option>
+      <option value="priority">เรียงตามความสำคัญ</option>
+      <option value="status">เรียงตามสถานะ</option>
+      <option value="name">เรียงตามชื่องาน</option>
+      <option value="progress">เรียงตามความคืบหน้า</option>
+    </select>
+    <div class="search-wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input class="search-input" id="searchInput" type="search" placeholder="ค้นหางาน หรือผู้รับผิดชอบ…" aria-label="ค้นหางาน">
+    </div>
+  </div>
+  <div class="status-filter" id="statusFilter" role="group" aria-label="กรองตามสถานะ"></div>
+  <div class="status-filter" id="personFilter" role="group" aria-label="กรองตามผู้รับผิดชอบ"></div>
+</div>
+<section class="kpis" aria-label="ตัวชี้วัด" id="kpis"></section>
+<main id="main">
+  <div class="list-head">
+    <h2 id="listTitle">รายการงาน</h2>
+    <span id="listCount"></span>
+  </div>
+  <div id="taskList" aria-live="polite"></div>
+</main>
+</div>
+
+<!-- ===== Charts View ===== -->
+<div id="chartView" hidden>
+<div class="charts-section">
+  <div class="chart-card">
+    <h3>📈 สถิติงานตามเดือน</h3>
+    <div class="chart-box"><canvas id="monthlyChart"></canvas></div>
+  </div>
+  <div class="chart-row">
+    <div class="chart-card">
+      <h3>🎯 สัดส่วนสถานะ</h3>
+      <div class="chart-box"><canvas id="statusChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>👤 งานตามพนักงาน</h3>
+      <div class="chart-box"><canvas id="personChart"></canvas></div>
+    </div>
+  </div>
+  <div class="chart-card">
+    <h3>📊 ความคืบหน้าเฉลี่ยตามเดือน</h3>
+    <div class="chart-box"><canvas id="progressChart"></canvas></div>
+  </div>
+</div>
+</div>
+
+<!-- ===== Employee Summary View ===== -->
+<div id="empView" hidden>
+<div class="emp-section" id="empSection"></div>
+</div>
+
+<!-- ===== Yearly View ===== -->
+<section class="yearly" id="yearlyView" hidden aria-label="ภาพรวมทั้งปี">
+  <div class="kpis" id="yearlyKpis"></div>
+  <div class="year-card">
+    <div class="list-head">
+      <h2>สรุปรายเดือน · ปี 2569</h2>
+      <span id="yearlyCount"></span>
+    </div>
+    <div id="yearlyTable"></div>
+  </div>
+</section>
+
+<footer>
+  <p><span class="live-dot" id="liveDot"></span><span id="liveText">กำลังโหลดข้อมูล…</span></p>
+  <p style="margin-top:4px;">ข้อมูลอ่านจาก Google ชีต «ติดตามงาน ท่าหินหมอยา ปี 69» · อัปเดตอัตโนมัติเมื่อเปิดหน้า หรือกดปุ่มรีเฟรช</p>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<!-- FAB: Add Task -->
+<button class="fab" id="fabBtn" aria-label="เพิ่มงานใหม่" title="เพิ่มงานใหม่">+</button>
+
+<!-- Add Task Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" role="dialog" aria-label="เพิ่มงานใหม่">
+    <h2>➕ เพิ่มงานใหม่ <button class="modal-close" onclick="closeModal()" aria-label="ปิด">✕</button></h2>
+    <form id="taskForm" onsubmit="return submitTask(event)">
+      <div class="form-group">
+        <label for="fTask">รายละเอียดงาน *</label>
+        <input type="text" id="fTask" required placeholder="เช่น นับสต็อกครึ่งปี">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="fAssignee">ผู้รับผิดชอบ *</label>
+          <input type="text" id="fAssignee" required list="peopleList" placeholder="ชื่อพนักงาน">
+          <datalist id="peopleList"></datalist>
+        </div>
+        <div class="form-group">
+          <label for="fAssignor">ผู้มอบหมาย</label>
+          <input type="text" id="fAssignor" list="peopleList2" placeholder="ชื่อผู้มอบหมาย">
+          <datalist id="peopleList2"></datalist>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="fDue">กำหนดเสร็จ *</label>
+          <input type="date" id="fDue" required>
+        </div>
+        <div class="form-group">
+          <label for="fPriority">ความสำคัญ</label>
+          <select id="fPriority">
+            <option value="ปกติ">ปกติ</option>
+            <option value="สูง">สูง</option>
+            <option value="เร่งด่วน">เร่งด่วน</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="fStatus">สถานะ</label>
+          <select id="fStatus">
+            <option value="กำลังทำ">กำลังทำ</option>
+            <option value="ยังไม่เริ่ม">ยังไม่เริ่ม</option>
+            <option value="รอตรวจ">รอตรวจ</option>
+            <option value="ติดปัญหา">ติดปัญหา</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="fReviewer">ผู้ตรวจ</label>
+          <input type="text" id="fReviewer" list="peopleList3" placeholder="ชื่อผู้ตรวจ">
+          <datalist id="peopleList3"></datalist>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="fNote">หมายเหตุ</label>
+        <textarea id="fNote" rows="2" placeholder="รายละเอียดเพิ่มเติม..."></textarea>
+      </div>
+      <button type="submit" class="form-submit" id="submitBtn">บันทึกงาน</button>
+    </form>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* =========================================================
+   แดชบอร์ดติดตามงาน v2 — ครบทุกฟีเจอร์
+   ========================================================= */
+const SHEET_ID = "1y_hbbFd9Ac1MYMR0SWuy41fdczCfhIATLGoXbvU9zZU";
+const MONTHS = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+const YEAR_SHEETS = [...MONTHS, "ยกยอดจากปีก่อน"];
+
+const COL = {
+  assignDate:0, assignor:1, task:2, ackDate:3, assignee:4, priority:5,
+  dueDate:6, status:7, lastDate:8, progress:9, doneDate:10,
+  problem:11, note:12, reviewer:13, remainDays:14, reviewResult:15, lateDays:16
+};
+
+const SNAPSHOTS = {
+  "สิงหาคม": [
+    ["2/8/2026","พจน์","นับสต็อกครึ่งปี","10 ส.ค. 2026","ลักกี้","ปกติ","9 ส.ค. 2026","เสร็จแล้ว","9 ส.ค. 2026","100%","9 ส.ค. 2026","","","พจน์","","ผ่าน","0"],
+    ["2/8/2026","พจน์","นับสต็อกครึ่งปี","10 ส.ค. 2026","พี่นา","ปกติ","9 ส.ค. 2026","เสร็จแล้ว","9 ส.ค. 2026","100%","9 ส.ค. 2026","","","พจน์","","ผ่าน","0"],
+    ["2/8/2026","พจน์","นับสต็อกครึ่งปี","10 ส.ค. 2026","พี่เดือน","ปกติ","9 ส.ค. 2026","เสร็จแล้ว","9 ส.ค. 2026","100%","9 ส.ค. 2026","","","พจน์","","ผ่าน","0"],
+    ["18/8/2026","พจน์","ทำชีทยาคุม","18 ส.ค. 2026","ลักกี้","ปกติ","25 ส.ค. 2026","กำลังทำ","18 ส.ค. 2026","","","","","","7","",""]
+  ]
+};
+
+const THAI_MONTHS = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+const THAI_MONTHS_SHORT = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+const AV_COLORS = ["#0D9488","#EA580C","#14B8A6","#0F766E","#D97706","#16A34A","#2563EB","#7C3AED","#EC4899","#6366F1"];
+
+/* ================= Helpers ================= */
+function parseDate(v){
+  if(v == null || String(v).trim() === "") return null;
+  let s = String(v).trim();
+  let m = s.match(/^Date\((\d+),(\d+),(\d+)/);
+  if(m) return new Date(+m[1], +m[2], +m[3]);
+  m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+  if(m){ let d=+m[1],mo=+m[2],y=+m[3]; if(y<100)y+=2000; return new Date(y,mo-1,d); }
+  m = s.match(/^(\d{1,2})\s+([^\s\d]+)\s+(\d{2,4})$/);
+  if(m){
+    let mo = THAI_MONTHS_SHORT.indexOf(m[2]);
+    if(mo===-1) mo = THAI_MONTHS.indexOf(m[2]);
+    if(mo>-1){ let y=+m[3]; if(y<100)y+=2000; return new Date(y,mo,+m[1]); }
+  }
+  let t = new Date(s);
+  return isNaN(t)?null:t;
+}
+const fmtDate = d => d ? `${d.getDate()} ${THAI_MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()+543}` : "—";
+function today00(){ const t=new Date(); t.setHours(0,0,0,0); return t; }
+function daysUntil(d){ return Math.round((d - today00()) / 86400000); }
+function parsePct(v){
+  if(v==null) return null;
+  const n = parseFloat(String(v).replace(/[%,\s]/g,""));
+  return isNaN(n)?null:Math.max(0,Math.min(100,n));
+}
+const esc = s => String(s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function hash(s){ let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))|0; return h; }
+function initials(name){ const p=String(name).trim().split(/\s+/); return (p[0][0]||"")+(p[1]?p[1][0]:""); }
+function avatarHTML(name, i){
+  const c = AV_COLORS[Math.abs(hash(name)) % AV_COLORS.length];
+  return `<span class="avatar" style="background:${c}" aria-hidden="true">${esc(initials(name))}</span>`;
+}
+
+function normalizeRows(rows){
+  return rows.map(r=>({
+    assignDate:parseDate(r[COL.assignDate]),
+    assignor:String(r[COL.assignor]??"").trim(),
+    task:String(r[COL.task]??"").trim(),
+    assignee:String(r[COL.assignee]??"").trim(),
+    priority:String(r[COL.priority]??"").trim(),
+    dueDate:parseDate(r[COL.dueDate]),
+    status:String(r[COL.status]??"").trim(),
+    progress:parsePct(r[COL.progress]),
+    problem:String(r[COL.problem]??"").trim(),
+    note:String(r[COL.note]??"").trim(),
+    reviewer:String(r[COL.reviewer]??"").trim(),
+    reviewResult:String(r[COL.reviewResult]??"").trim(),
+    doneDate:parseDate(r[COL.doneDate])
+  })).filter(t=>t.task!==""||t.assignee!=="");
+}
+function withDerived(t){
+  if(t.dueDate){
+    const d=daysUntil(t.dueDate);
+    t._dueDays=d;
+    t._overdue=t.status!=="เสร็จแล้ว"&&d<0;
+  }
+  t._progress=t.status==="เสร็จแล้ว"?100:(t.progress??0);
+  t._onTime=null;
+  if(t.status==="เสร็จแล้ว"){
+    t._onTime=t.doneDate&&t.dueDate?t.doneDate.getTime()<=t.dueDate.getTime()
+      :(t._dueDays!=null?t._dueDays>=0:null);
+  }
+  return t;
+}
+
+/* ================= State ================= */
+const STATUSES = ["ทั้งหมด","ยังไม่เริ่ม","กำลังทำ","รอตรวจ","ติดปัญหา","เสร็จแล้ว"];
+const statusCls = s=>({"ยังไม่เริ่ม":"s-todo","กำลังทำ":"s-doing","รอตรวจ":"s-review","ติดปัญหา":"s-block","เสร็จแล้ว":"s-done"}[s]||"s-todo");
+const statusBadgeCls = s=>({"ยังไม่เริ่ม":"b-todo","กำลังทำ":"b-doing","รอตรวจ":"b-review","ติดปัญหา":"b-block","เสร็จแล้ว":"b-done"}[s]||"b-todo");
+
+let state = {month:null, tasks:[], status:"ทั้งหมด", person:"ทั้งหมด", query:"", sort:"due", _overdueOnly:false};
+let currentView = "month";
+let yearlyCache = null;
+let allTasks = {}; /* month -> tasks[] */
+let chartInstances = {};
+
+/* ================= UI Helpers ================= */
+const $ = id => document.getElementById(id);
+function showToast(msg){
+  const t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(showToast._t); showToast._t=setTimeout(()=>t.classList.remove("show"),2600);
+}
+function setLive(mode, msg){
+  $("liveDot").className="live-dot"+(mode==="snapshot"?" off":"");
+  $("liveText").textContent=msg;
+}
+function kpiCard(label, value, cls, note, filter){
+  const colorMap={accent:'var(--accent)',danger:'var(--st-block)',ok:'var(--st-done)',primary:'var(--primary)'};
+  const clickable = filter ? `role="button" tabindex="0" data-kpi-filter="${esc(filter)}" style="cursor:pointer"` : '';
+  return `<div class="kpi ${cls}" ${clickable}><div class="k-label"><span class="k-dot" style="background:${colorMap[cls]||'var(--primary)'}" aria-hidden="true"></span>${label}</div><div class="k-value">${value}</div>${note?`<div class="k-note">${note}</div>`:""}</div>`;
+}
+
+/* ================= Sort ================= */
+function sortTasks(tasks, sortBy){
+  const priorityOrder = {"เร่งด่วน":0,"สูง":1,"ปกติ":2,"":2};
+  const statusOrder = {"ติดปัญหา":0,"กำลังทำ":1,"รอตรวจ":2,"ยังไม่เริ่ม":3,"เสร็จแล้ว":4};
+  return [...tasks].sort((a,b)=>{
+    switch(sortBy){
+      case "due":
+        if(a._dueDays==null&&b._dueDays==null) return 0;
+        if(a._dueDays==null) return 1;
+        if(b._dueDays==null) return -1;
+        return a._dueDays - b._dueDays;
+      case "priority":
+        return (priorityOrder[a.priority]??2) - (priorityOrder[b.priority]??2);
+      case "status":
+        return (statusOrder[a.status]??3) - (statusOrder[b.status]??3);
+      case "name":
+        return a.task.localeCompare(b.task, 'th');
+      case "progress":
+        return (b._progress||0) - (a._progress||0);
+      default: return 0;
+    }
+  });
+}
+
+/* ================= Render Monthly ================= */
+function renderKpis(tasks){
+  const total=tasks.length;
+  const done=tasks.filter(t=>t.status==="เสร็จแล้ว").length;
+  const doing=tasks.filter(t=>t.status==="กำลังทำ").length;
+  const overdue=tasks.filter(t=>t._overdue).length;
+  const near=tasks.filter(t=>!t._overdue&&t.status!=="เสร็จแล้ว"&&t._dueDays!=null&&t._dueDays<=2).length;
+  const rate=done?Math.round(tasks.filter(t=>t._onTime===true).length/done*100):null;
+  $("kpis").innerHTML =
+    kpiCard("งานทั้งหมด",total,"primary",null,"ทั้งหมด")+
+    kpiCard("กำลังทำ",doing,"accent",null,"กำลังทำ")+
+    kpiCard("เสร็จแล้ว",done,"ok",rate!=null?`ส่งตรงเวลา ${rate}%`:"","เสร็จแล้ว")+
+    kpiCard("เกินกำหนด",overdue,"danger",near>0?`อีก ${near} งานใกล้ครบ (≤2 วัน)`:"","overdue");
+}
+function renderFilters(tasks){
+  const cnt=s=>s==="ทั้งหมด"?tasks.length:tasks.filter(t=>t.status===s).length;
+  $("statusFilter").innerHTML = STATUSES.map(s=>
+    `<button class="chip" role="button" aria-pressed="${state.status===s}" data-status="${s}">${s} <span class="cnt">${cnt(s)}</span></button>`
+  ).join("");
+  const people=[...new Set(tasks.map(t=>t.assignee).filter(Boolean))].sort();
+  const pcnt=p=>p==="ทั้งหมด"?tasks.length:tasks.filter(t=>t.assignee===p).length;
+  $("personFilter").innerHTML = [["ทั้งหมด",pcnt("ทั้งหมด")],...people.map(p=>[p,pcnt(p)])].map(([p,n])=>
+    `<button class="chip person" role="button" aria-pressed="${state.person===p}" data-person="${esc(p)}">${esc(p)} <span class="cnt">${n}</span></button>`
+  ).join("");
+  /* Update datalist for form */
+  const dl=$("peopleList");
+  if(dl){ dl.innerHTML=people.map(p=>`<option value="${esc(p)}">`).join(""); }
+  const dl2=$("peopleList2"); if(dl2){dl2.innerHTML=dl.innerHTML;}
+  const dl3=$("peopleList3"); if(dl3){dl3.innerHTML=dl.innerHTML;}
+}
+
+function dueBadge(t){
+  if(t.status==="เสร็จแล้ว") return "";
+  if(t._dueDays==null) return "";
+  if(t._dueDays<0) return `<span class="badge b-due">เลยกำหนด ${-t._dueDays} วัน</span>`;
+  if(t._dueDays===0) return `<span class="badge b-due">ครบกำหนดวันนี้</span>`;
+  if(t._dueDays<=2) return `<span class="badge b-near">เหลือ ${t._dueDays} วัน</span>`;
+  return `<span class="badge b-normal">เหลือ ${t._dueDays} วัน</span>`;
+}
+
+function renderList(tasks){
+  const q=state.query.trim().toLowerCase();
+  let filtered=tasks.filter(t=>{
+    if(state.status!=="ทั้งหมด"&&t.status!==state.status) return false;
+    if(state.person!=="ทั้งหมด"&&t.assignee!==state.person) return false;
+    if(state._overdueOnly&&!t._overdue) return false;
+    if(q){ const hay=(t.task+" "+t.assignee+" "+t.assignor+" "+t.reviewer).toLowerCase(); if(!hay.includes(q)) return false; }
+    return true;
+  });
+  filtered = sortTasks(filtered, state.sort);
+
+  $("listCount").textContent=`${filtered.length} จาก ${tasks.length} งาน`;
+  if(!tasks.length){ $("taskList").innerHTML=`<div class="empty"><p>ยังไม่มีงานในเดือนนี้</p><small>กดเลือกเดือนอื่น หรือเพิ่มงานใหม่</small></div>`; return; }
+  if(!filtered.length){ $("taskList").innerHTML=`<div class="empty"><p>ไม่พบงานที่ตรงกับเงื่อนไข</p><small>ลองเปลี่ยนตัวกรองหรือคำค้นหา</small></div>`; return; }
+
+  $("taskList").innerHTML = filtered.map((t,i)=>{
+    const cls=statusCls(t.status);
+    const priCls=(t.priority==="ปกติ"||t.priority==="")?"b-normal":"b-pri";
+    const priLabel=t.priority===""?"ปกติ":t.priority;
+    const reviewBadge=t.reviewResult
+      ?(t.reviewResult==="ผ่าน"?`<span class="badge b-done">ตรวจผ่าน</span>`
+        :t.reviewResult==="ต้องแก้ไข"?`<span class="badge b-block">ต้องแก้ไข</span>`
+        :`<span class="badge b-todo">${esc(t.reviewResult)}</span>`)
+      :`<span class="badge b-review">ยังไม่ตรวจ</span>`;
+    const p=t._progress;
+    return `<article class="task ${cls}">
+      <div class="t-top">
+        <div class="t-title">${esc(t.task)}<small>มอบหมาย ${fmtDate(t.assignDate)} โดย ${esc(t.assignor||"—")} · ตรวจโดย ${esc(t.reviewer||"—")}</small></div>
+        <span class="badge ${statusBadgeCls(t.status)}">${esc(t.status||"—")}</span>
+      </div>
+      <div class="t-meta">
+        <span>${avatarHTML(t.assignee,i)}<b>${esc(t.assignee||"ไม่ระบุ")}</b></span>
+        <span>กำหนดเสร็จ <b>${fmtDate(t.dueDate)}</b></span>
+        ${dueBadge(t)}
+        <span class="badge ${priCls}">${esc(priLabel)}</span>
+        ${reviewBadge}
+      </div>
+      <div class="t-progress">
+        <div class="p-row"><span>ความคืบหน้า</span><span>${p}%</span></div>
+        <div class="p-track"><div class="p-fill ${t.status==="เสร็จแล้ว"?"done":""}" style="width:${p}%"></div></div>
+      </div>
+      ${t.problem?`<div class="t-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>${esc(t.problem)}</span></div>`:""}
+    </article>`;
+  }).join("");
+}
+
+function render(){
+  renderKpis(state.tasks);
+  renderFilters(state.tasks);
+  renderList(state.tasks);
+  $("listTitle").textContent=`รายการงาน · ${state.month}`;
+}
+
+/* ================= Charts ================= */
+function destroyCharts(){
+  Object.values(chartInstances).forEach(c=>{try{c.destroy();}catch(e){}});
+  chartInstances={};
+}
+
+function getChartColors(){
+  const s=getComputedStyle(document.documentElement);
+  return {
+    primary:s.getPropertyValue('--chart-1').trim()||'#0D9488',
+    secondary:s.getPropertyValue('--chart-2').trim()||'#14B8A6',
+    accent:s.getPropertyValue('--chart-3').trim()||'#EA580C',
+    warning:s.getPropertyValue('--chart-4').trim()||'#D97706',
+    danger:s.getPropertyValue('--chart-5').trim()||'#DC2626',
+    success:s.getPropertyValue('--chart-6').trim()||'#16A34A',
+    info:s.getPropertyValue('--chart-7').trim()||'#2563EB',
+    fg:s.getPropertyValue('--fg').trim()||'#134E4A',
+    muted:s.getPropertyValue('--muted-fg').trim()||'#64748B',
+    card:s.getPropertyValue('--card').trim()||'#fff',
+  };
+}
+
+function renderCharts(){
+  destroyCharts();
+  const c = getChartColors();
+  const textColor = c.fg;
+  const gridColor = c.muted + '33';
+  Chart.defaults.color = textColor;
+  Chart.defaults.font.family = '"Noto Sans Thai", sans-serif';
+
+  /* 1. Monthly bar chart — งานทั้งปี */
+  const monthLabels = MONTHS.map(m=>m.substring(0,3));
+  const monthDone=[], monthDoing=[], monthOverdue=[];
+  const yearlyData = yearlyCache || {};
+  MONTHS.forEach(m=>{
+    const tasks = normalizeRows(yearlyData[m]||[]).map(withDerived);
+    monthDone.push(tasks.filter(t=>t.status==="เสร็จแล้ว").length);
+    monthDoing.push(tasks.filter(t=>t.status!=="เสร็จแล้ว").length);
+    monthOverdue.push(tasks.filter(t=>t._overdue).length);
+  });
+  chartInstances.monthly = new Chart($('monthlyChart'),{
+    type:'bar',
+    data:{
+      labels:monthLabels,
+      datasets:[
+        {label:'เสร็จแล้ว',data:monthDone,backgroundColor:c.success,borderRadius:4},
+        {label:'กำลังทำ',data:monthDoing,backgroundColor:c.primary,borderRadius:4},
+        {label:'เกินกำหนด',data:monthOverdue,backgroundColor:c.danger,borderRadius:4}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{padding:12,usePointStyle:true,pointStyle:'circle'}}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,ticks:{stepSize:1}}}}
+  });
+
+  /* 2. Status doughnut */
+  const curTasks = state.tasks;
+  const statusCounts = STATUSES.slice(1).map(s=>curTasks.filter(t=>t.status===s).length);
+  chartInstances.status = new Chart($('statusChart'),{
+    type:'doughnut',
+    data:{
+      labels:STATUSES.slice(1),
+      datasets:[{data:statusCounts,backgroundColor:[c.muted,c.primary,c.warning,c.danger,c.success],borderWidth:2,borderColor:c.card}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{padding:10,usePointStyle:true,pointStyle:'circle'}}}}
+  });
+
+  /* 3. Person bar */
+  const people=[...new Set(curTasks.map(t=>t.assignee).filter(Boolean))].sort();
+  const personCounts=people.map(p=>curTasks.filter(t=>t.assignee===p).length);
+  chartInstances.person = new Chart($('personChart'),{
+    type:'bar',
+    data:{labels:people,datasets:[{label:'จำนวนงาน',data:personCounts,backgroundColor:people.map((_,i)=>AV_COLORS[i%AV_COLORS.length]),borderRadius:6}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,ticks:{stepSize:1}},y:{grid:{display:false}}}}
+  });
+
+  /* 4. Progress line chart */
+  const avgProgress = MONTHS.map(m=>{
+    const tasks=normalizeRows(yearlyData[m]||[]).map(withDerived);
+    if(!tasks.length) return null;
+    return Math.round(tasks.reduce((a,t)=>a+(t._progress||0),0)/tasks.length);
+  });
+  chartInstances.progress = new Chart($('progressChart'),{
+    type:'line',
+    data:{labels:monthLabels,datasets:[{label:'ความคืบหน้าเฉลี่ย %',data:avgProgress,borderColor:c.primary,backgroundColor:c.primary+'22',fill:true,tension:.3,pointRadius:4,pointBackgroundColor:c.primary,spanGaps:true}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%'}},x:{grid:{display:false}}}}
+  });
+}
+
+/* ================= Employee Summary ================= */
+function renderEmpSummary(){
+  const tasks = state.tasks;
+  const people = {};
+  tasks.forEach(t=>{
+    if(!t.assignee) return;
+    if(!people[t.assignee]) people[t.assignee]={total:0,done:0,doing:0,overdue:0,tasks:[]};
+    const p=people[t.assignee];
+    p.total++;
+    if(t.status==="เสร็จแล้ว") p.done++;
+    else p.doing++;
+    if(t._overdue) p.overdue++;
+    p.tasks.push(t);
+  });
+  const sorted = Object.entries(people).sort((a,b)=>b[1].total-a[1].total);
+  if(!sorted.length){
+    $("empSection").innerHTML=`<div class="empty"><p>ยังไม่มีข้อมูลพนักงาน</p><small>เลือกเดือนที่มีงานก่อน</small></div>`;
+    return;
+  }
+  $("empSection").innerHTML = sorted.map(([name,p],i)=>{
+    const pct = p.total?Math.round(p.done/p.total*100):0;
+    const color = AV_COLORS[Math.abs(hash(name))%AV_COLORS.length];
+    const taskList = p.tasks.sort((a,b)=>{
+      if(a.status==="เสร็จแล้ว"&&b.status!=="เสร็จแล้ว") return 1;
+      if(a.status!=="เสร็จแล้ว"&&b.status==="เสร็จแล้ว") return -1;
+      return 0;
+    }).map(t=>{
+      const dotColor = t.status==="เสร็จแล้ว"?"var(--st-done)":t._overdue?"var(--st-block)":"var(--st-doing)";
+      return `<div class="emp-task">
+        <span class="dot" style="background:${dotColor}"></span>
+        <span style="flex:1;font-weight:600">${esc(t.task)}</span>
+        <span class="badge ${statusBadgeCls(t.status)}" style="font-size:11px">${esc(t.status)}</span>
+      </div>`;
+    }).join("");
+    return `<div class="emp-card">
+      <div class="emp-header">
+        <div class="emp-avatar" style="background:${color}">${esc(initials(name))}</div>
+        <div>
+          <div class="emp-name">${esc(name)}</div>
+          <div style="font-size:12px;color:var(--muted-fg)">${p.total} งาน · เสร็จ ${p.done} · ค้าง ${p.doing} · เกิน ${p.overdue}</div>
+        </div>
+      </div>
+      <div class="emp-stats">
+        <div class="emp-stat"><div class="num" style="color:var(--primary)">${p.total}</div><div class="lbl">ทั้งหมด</div></div>
+        <div class="emp-stat"><div class="num" style="color:var(--st-done)">${p.done}</div><div class="lbl">เสร็จ</div></div>
+        <div class="emp-stat"><div class="num" style="color:var(--accent)">${p.doing}</div><div class="lbl">ค้าง</div></div>
+        <div class="emp-stat"><div class="num" style="color:var(--st-block)">${p.overdue}</div><div class="lbl">เกิน</div></div>
+      </div>
+      <div class="emp-bar"><div class="emp-bar-fill" style="width:${pct}%;background:${pct>=80?'var(--st-done)':pct>=50?'var(--primary)':'var(--accent)'}"></div></div>
+      <div style="text-align:right;font-size:12px;font-weight:700;color:var(--muted-fg);margin-top:4px">${pct}% เสร็จ</div>
+      <div class="emp-tasks">${taskList}</div>
+    </div>`;
+  }).join("");
+}
+
+/* ================= Notifications ================= */
+function checkDeadlines(){
+  if(!("Notification" in window)) return;
+  const nearDue = state.tasks.filter(t=>t.status!=="เสร็จแล้ว"&&t._dueDays!=null&&t._dueDays<=2&&t._dueDays>=0);
+  if(nearDue.length===0) return;
+  const banner=$("notifBanner");
+  banner.textContent=`⚠️ มี ${nearDue.length} งานใกล้ครบกำหนด: ${nearDue.map(t=>t.task).join(", ")}`;
+  banner.classList.add("show");
+  setTimeout(()=>banner.classList.remove("show"),8000);
+  if(Notification.permission==="granted"){
+    new Notification("⚠️ งานใกล้ครบกำหนด",{body:nearDue.map(t=>`${t.task} (${t.assignee}) — ${t._dueDays===0?"วันนี้!":"เหลือ "+t._dueDays+" วัน"}`).join("\n"),icon:"📋"});
+  }
+}
+function requestNotifPermission(){
+  if("Notification" in window && Notification.permission==="default"){
+    Notification.requestPermission();
+  }
+}
+
+/* ================= Export ================= */
+function exportCSV(){
+  const tasks = state.tasks;
+  if(!tasks.length){showToast("ไม่มีข้อมูลให้ส่งออก");return;}
+  const headers=["วันที่มอบหมาย","ผู้มอบหมาย","รายละเอียดงาน","ผู้รับผิดชอบ","ความสำคัญ","กำหนดเสร็จ","สถานะ","ความคืบหน้า","ปัญหา","หมายเหตุ","ผู้ตรวจ","ผลตรวจ"];
+  const rows = tasks.map(t=>[
+    t.assignDate?fmtDate(t.assignDate):"",
+    t.assignor, t.task, t.assignee, t.priority||"ปกติ",
+    t.dueDate?fmtDate(t.dueDate):"", t.status,
+    (t.progress!=null?t.progress+"%":""), t.problem, t.note, t.reviewer, t.reviewResult
+  ]);
+  const csv = "\uFEFF"+[headers,...rows].map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download=`งาน_${state.month||"ทั้งปี"}_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click(); URL.revokeObjectURL(a.href);
+  showToast("📥 ส่งออก CSV สำเร็จ");
+}
+function exportPDF(){
+  window.print();
+}
+
+/* ================= Dark Mode ================= */
+function initDarkMode(){
+  const saved = localStorage.getItem("theme");
+  if(saved==="dark" || (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches)){
+    document.documentElement.setAttribute("data-theme","dark");
+  }
+}
+function toggleDark(){
+  const isDark = document.documentElement.getAttribute("data-theme")==="dark";
+  document.documentElement.setAttribute("data-theme", isDark?"":"dark");
+  localStorage.setItem("theme", isDark?"light":"dark");
+  /* Re-render charts with new colors */
+  if(currentView==="chart") renderCharts();
+}
+
+/* ================= Load Data ================= */
+const _pending={};
+let _reqN=0;
+function loadSheet(month, cb){
+  const id="r"+(++_reqN);
+  _pending[id]=cb;
+  const url="https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?tqx=out:json;reqId:"+id+"&headers=1&sheet="+encodeURIComponent(month)+"&t="+Date.now();
+  window.google=window.google||{};
+  window.google.visualization={Query:{setResponse:resp=>{
+    const fn=_pending[resp&&resp.reqId]; delete _pending[resp&&resp.reqId];
+    if(!fn) return;
+    if(resp.status!=="ok"||!resp.table) return fn(null);
+    const rows=resp.table.rows.map(r=>(r.c||[]).map(c=>(c&&c.v!=null)?c.v:""));
+    fn(rows);
+  }}};
+  const s=document.createElement("script"); s.src=url;
+  s.onerror=()=>{const fn=_pending[id]; delete _pending[id]; if(fn) fn(null);};
+  document.head.appendChild(s);
+}
+
+function load(month, opts={}){
+  state.month=month;
+  if(!opts.silent) $("refreshBtn").setAttribute("aria-busy","true");
+  loadSheet(month, rows=>{
+    $("refreshBtn").removeAttribute("aria-busy");
+    let tasks, source;
+    if(rows&&rows.length){ tasks=normalizeRows(rows).map(withDerived); source="live"; }
+    else if(SNAPSHOTS[month]){ tasks=normalizeRows(SNAPSHOTS[month]).map(withDerived); source="snapshot"; }
+    else { tasks=[]; source="empty"; }
+    state.tasks=tasks;
+    allTasks[month]=tasks;
+    render();
+    setLive(source,
+      source==="live"?"ข้อมูลสดจาก Google ชีต — อัปเดตล่าสุดแล้ว"
+      :source==="snapshot"?"โหลดข้อมูลสดไม่สำเร็จ — แสดงข้อมูลสำรอง (18 ส.ค. 2026)"
+      :"ยังไม่มีข้อมูลในเดือนนี้");
+    if(source==="snapshot") showToast("โหลดสดไม่สำเร็จ แสดงข้อมูลสำรอง");
+    checkDeadlines();
+  });
+}
+
+function loadYearly(silent){
+  if(!silent) $("refreshBtn").setAttribute("aria-busy","true");
+  $("yearlyTable").innerHTML=`<div class="empty"><p>กำลังโหลดข้อมูลทั้งปี…</p></div>`;
+  let pending=YEAR_SHEETS.length;
+  const bySheet={};
+  YEAR_SHEETS.forEach(name=>{
+    loadSheet(name,rows=>{
+      bySheet[name]=rows||[];
+      if(--pending===0){
+        $("refreshBtn").removeAttribute("aria-busy");
+        yearlyCache=bySheet;
+        renderYearly(bySheet);
+        if(currentView==="chart") renderCharts();
+      }
+    });
+  });
+}
+
+function renderYearly(bySheet){
+  let tt={total:0,done:0,overdue:0,onTime:0};
+  $("yearlyTable").innerHTML = YEAR_SHEETS.map(name=>{
+    const tasks=normalizeRows(bySheet[name]||[]).map(withDerived);
+    const total=tasks.length;
+    const done=tasks.filter(t=>t.status==="เสร็จแล้ว").length;
+    const overdue=tasks.filter(t=>t._overdue).length;
+    const pending=total-done;
+    const pct=total?Math.round(done/total*100):0;
+    tt.total+=total; tt.done+=done; tt.overdue+=overdue;
+    tt.onTime+=tasks.filter(t=>t._onTime===true).length;
+    if(!total) return `<div class="yrow is-empty"><div class="y-name">${esc(name)}<small>ยังไม่มีงาน</small></div><div class="y-bar"><div class="p-track"><div class="p-fill" style="width:0"></div></div><span class="y-pct">0%</span></div><div class="y-badges"></div></div>`;
+    return `<div class="yrow" role="button" tabindex="0" data-month="${esc(name)}">
+      <div class="y-name">${esc(name)}<small>${total} งาน</small></div>
+      <div class="y-bar"><div class="p-track"><div class="p-fill ${done===total?"done":""}" style="width:${pct}%"></div></div><span class="y-pct">${pct}%</span></div>
+      <div class="y-badges">
+        <span class="badge b-done">เสร็จ ${done}</span>
+        <span class="badge ${pending?"b-review":"b-todo"}">ค้าง ${pending}</span>
+        <span class="badge ${overdue?"b-due":"b-todo"}">เกิน ${overdue}</span>
+      </div>
+    </div>`;
+  }).join("");
+  $("yearlyCount").textContent=`${tt.total} งานทั้งปี`;
+  const rate=tt.done?Math.round(tt.onTime/tt.done*100):null;
+  $("yearlyKpis").innerHTML=
+    kpiCard("งานทั้งปี",tt.total,"primary")+
+    kpiCard("เสร็จแล้ว",tt.done,"ok",rate!=null?`ส่งตรงเวลา ${rate}%`:"")+
+    kpiCard("ค้างอยู่",tt.total-tt.done,"accent")+
+    kpiCard("เกินกำหนด",tt.overdue,"danger");
+}
+
+/* ================= View Switch ================= */
+function switchView(v){
+  currentView=v;
+  document.querySelectorAll(".vt-btn").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===v?"true":"false"));
+  $("monthlyView").hidden=v!=="month";
+  $("yearlyView").hidden=v!=="year";
+  $("chartView").hidden=v!=="chart";
+  $("empView").hidden=v!=="emp";
+  if(v==="year"&&!yearlyCache) loadYearly();
+  if(v==="chart"){
+    if(!yearlyCache) loadYearly();
+    else renderCharts();
+  }
+  if(v==="emp") renderEmpSummary();
+}
+
+/* ================= Add Task (local) ================= */
+function openModal(){ $("modalOverlay").classList.add("open"); $("fTask").focus(); requestNotifPermission(); }
+function closeModal(){ $("modalOverlay").classList.remove("open"); }
+function submitTask(e){
+  e.preventDefault();
+  const form={
+    task:$("fTask").value.trim(),
+    assignee:$("fAssignee").value.trim(),
+    assignor:$("fAssignor").value.trim()||"",
+    dueDate:$("fDue").value,
+    priority:$("fPriority").value,
+    status:$("fStatus").value,
+    reviewer:$("fReviewer").value.trim()||"",
+    note:$("fNote").value.trim()||""
+  };
+  if(!form.task||!form.assignee||!form.dueDate){showToast("กรุณากรอกข้อมูลที่จำเป็น");return false;}
+  /* Add to current tasks locally */
+  const newTask = {
+    assignDate:new Date(),
+    assignor:form.assignor,
+    task:form.task,
+    assignee:form.assignee,
+    priority:form.priority,
+    dueDate:parseDate(form.dueDate),
+    status:form.status,
+    progress:form.status==="เสร็จแล้ว"?100:0,
+    problem:"",
+    note:form.note,
+    reviewer:form.reviewer,
+    reviewResult:"",
+    doneDate:null
+  };
+  withDerived(newTask);
+  state.tasks.push(newTask);
+  render();
+  closeModal();
+  $("taskForm").reset();
+  showToast("✅ เพิ่มงาน \""+form.task+"\" สำเร็จ (ข้อมูลชั่วคราว — กดเพิ่มในชีตจริงด้วย)");
+  return false;
+}
+
+/* ================= Init ================= */
+(function init(){
+  initDarkMode();
+  const now=new Date();
+  const curIdx=now.getMonth();
+  const sel=$("monthSelect");
+  sel.innerHTML=MONTHS.map((m,i)=>`<option value="${m}" ${i===curIdx?"selected":""}>${m} 2569</option>`).join("")
+    +`<option value="ยกยอดจากปีก่อน">ยกยอดจากปีก่อน</option>`;
+  sel.addEventListener("change",()=>load(sel.value,{silent:true}));
+  $("refreshBtn").addEventListener("click",()=>{
+    if(currentView==="year") loadYearly();
+    else if(currentView==="chart"){ loadYearly(); }
+    else load(sel.value);
+  });
+  $("darkToggle").addEventListener("click",toggleDark);
+  $("sortSelect").addEventListener("change",e=>{state.sort=e.target.value; renderList(state.tasks);});
+  document.querySelector(".view-toggle").addEventListener("click",e=>{
+    const b=e.target.closest("[data-view]"); if(!b)return; switchView(b.dataset.view);
+  });
+  $("yearlyTable").addEventListener("click",e=>{
+    const row=e.target.closest("[data-month]"); if(!row||row.classList.contains("is-empty"))return;
+    switchView("month"); sel.value=row.dataset.month; load(sel.value,{silent:true});
+  });
+  $("yearlyTable").addEventListener("keydown",e=>{
+    if(e.key!=="Enter"&&e.key!==" ")return;
+    const row=e.target.closest("[data-month]"); if(!row||row.classList.contains("is-empty"))return;
+    e.preventDefault(); switchView("month"); sel.value=row.dataset.month; load(sel.value,{silent:true});
+  });
+  $("searchInput").addEventListener("input",e=>{state.query=e.target.value; renderList(state.tasks);});
+  $("statusFilter").addEventListener("click",e=>{
+    const b=e.target.closest("[data-status]"); if(!b)return;
+    state.status=b.dataset.status; state._overdueOnly=false; renderFilters(state.tasks); renderList(state.tasks);
+  });
+  $("personFilter").addEventListener("click",e=>{
+    const b=e.target.closest("[data-person]"); if(!b)return;
+    state.person=b.dataset.person; state._overdueOnly=false; renderFilters(state.tasks); renderList(state.tasks);
+  });
+  /* KPI click → filter tasks */
+  $("kpis").addEventListener("click",e=>{
+    const card=e.target.closest("[data-kpi-filter]"); if(!card)return;
+    const filter=card.dataset.kpiFilter;
+    if(filter==="overdue"){
+      /* Special: show only overdue tasks (not a status, use _overdue flag) */
+      state.status="ทั้งหมด";
+      state._overdueOnly=true;
+    } else {
+      state.status=filter;
+      state._overdueOnly=false;
+    }
+    renderFilters(state.tasks);
+    renderList(state.tasks);
+    document.querySelector("main").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  $("kpis").addEventListener("keydown",e=>{
+    if(e.key!=="Enter"&&e.key!==" ")return;
+    const card=e.target.closest("[data-kpi-filter]"); if(!card)return;
+    e.preventDefault(); card.click();
+  });
+  /* Export menu */
+  $("exportBtn").addEventListener("click",e=>{
+    e.stopPropagation();
+    $("exportDropdown").classList.toggle("open");
+  });
+  document.addEventListener("click",()=>$("exportDropdown").classList.remove("open"));
+  /* FAB */
+  $("fabBtn").addEventListener("click",openModal);
+  $("modalOverlay").addEventListener("click",e=>{if(e.target=== $("modalOverlay")) closeModal();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape") closeModal();});
+
+  load(MONTHS[curIdx]);
+  requestNotifPermission();
+})();
+</script>
+</body>
+</html>
